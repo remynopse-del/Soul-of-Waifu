@@ -40,13 +40,13 @@ function getAccessToken(request) {
   const assertion = request.headers.get("Cf-Access-Jwt-Assertion");
   if (assertion) return assertion;
   const cookie = request.headers.get("Cookie") || "";
-  const match = cookie.match(/(?:^|;\\s*)CF_Authorization=([^;]+)/);
+  const match = cookie.match(/(?:^|;\s*)CF_Authorization=([^;]+)/);
   return match ? decodeURIComponent(match[1]) : "";
 }
 async function verifyAccess(request, env) {
   const token = getAccessToken(request);
   if (!token || !env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD) return false;
-  const team = env.ACCESS_TEAM_DOMAIN.replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
+  const team = env.ACCESS_TEAM_DOMAIN.replace(/^https?:\/\//, "").replace(/\/$/, "");
   const issuer = `https://${team}`;
   const parts = token.split(".");
   if (parts.length !== 3) return false;
