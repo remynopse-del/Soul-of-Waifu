@@ -1,0 +1,12 @@
+name = "soul-of-waifu-cloud-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-22"
+
+[vars]
+# Set this to the exact origin shown in the companion browser address bar.
+# For a GitHub Pages project hosted at remynopse-del.github.io, the origin is
+# still https://remynopse-del.github.io (the repository path is not included).
+APP_ORIGIN = "https://remynopse-del.github.io"
+
+[observability]
+enabled = true

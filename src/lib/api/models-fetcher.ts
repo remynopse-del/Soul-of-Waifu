@@ -7,6 +7,11 @@ export interface ModelOption {
 }
 export const CURATED_PROVIDER_MODELS: Record<string, ModelOption[]> = {
   'Open AI': [
+    { id: 'free', name: 'Cloudflare Workers AI — Free', description: 'Default free cloud model via your personal gateway' },
+    { id: 'groq:openai/gpt-oss-120b', name: 'Groq — GPT-OSS 120B', description: 'Groq free-tier hosted model' },
+    { id: 'groq:openai/gpt-oss-20b', name: 'Groq — GPT-OSS 20B', description: 'Groq free-tier hosted model' },
+    { id: 'cloudflare:@cf/zai-org/glm-4.7-flash', name: 'Cloudflare — GLM-4.7-Flash', description: 'Cloudflare Workers AI model' },
+    { id: 'cloudflare:@cf/google/gemma-4-26b-a4b-it', name: 'Cloudflare — Gemma 4 26B', description: 'Cloudflare Workers AI model' },
     { id: 'gpt-6-astra', name: 'GPT-6 Astra', description: 'Флагман для сложного reasoning, креатива и длинных историй в RP' },
     { id: 'gpt-6.1-sol', name: 'GPT-6.1 Sol', description: 'Сбалансированный вариант для качественных ролевых историй' },
     { id: 'gpt-6-luna', name: 'GPT-6 Luna', description: 'Дешёвая версия для массовых RP-чатов' },

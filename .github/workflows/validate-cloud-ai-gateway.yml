@@ -1,0 +1,39 @@
+name: Validate free cloud AI gateway
+
+on:
+  pull_request:
+    paths:
+      - "cloudflare/cloud-ai-gateway/**"
+      - "src/lib/api/chat-client.ts"
+      - "src/lib/api/models-fetcher.ts"
+      - ".github/workflows/deploy-cloud-ai-gateway.yml"
+      - ".github/workflows/validate-cloud-ai-gateway.yml"
+  push:
+    branches: [main]
+    paths:
+      - "cloudflare/cloud-ai-gateway/**"
+      - "src/lib/api/chat-client.ts"
+      - "src/lib/api/models-fetcher.ts"
+      - ".github/workflows/deploy-cloud-ai-gateway.yml"
+      - ".github/workflows/validate-cloud-ai-gateway.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare/cloud-ai-gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker JavaScript syntax
+        run: node --check src/index.js
+      - name: Test gateway authentication and provider routing
+        run: node --test test/*.test.js
+      - name: Check Wrangler configuration and bundle
+        run: npx --yes wrangler@4 deploy --dry-run --outdir /tmp/soul-of-waifu-worker-build --config wrangler.toml
