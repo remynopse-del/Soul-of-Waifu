@@ -1,11 +1,6 @@
 name: Deploy free cloud AI gateway
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "cloudflare/cloud-ai-gateway/**"
-      - ".github/workflows/deploy-cloud-ai-gateway.yml"
   workflow_dispatch:
 
 permissions:
