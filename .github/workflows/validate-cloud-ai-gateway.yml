@@ -4,12 +4,16 @@ on:
   pull_request:
     paths:
       - "cloudflare/cloud-ai-gateway/**"
+      - "src/lib/api/chat-client.ts"
+      - "src/lib/api/models-fetcher.ts"
       - ".github/workflows/deploy-cloud-ai-gateway.yml"
       - ".github/workflows/validate-cloud-ai-gateway.yml"
   push:
     branches: [main]
     paths:
       - "cloudflare/cloud-ai-gateway/**"
+      - "src/lib/api/chat-client.ts"
+      - "src/lib/api/models-fetcher.ts"
       - ".github/workflows/deploy-cloud-ai-gateway.yml"
       - ".github/workflows/validate-cloud-ai-gateway.yml"
 
@@ -27,6 +31,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - name: Install companion dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: .
+        env:
+          CI: true
+      - name: Type-check companion
+        run: pnpm check
+        working-directory: .
       - name: Check Worker JavaScript syntax
         run: node --check src/index.js
       - name: Check Wrangler configuration and bundle
