@@ -36,13 +36,15 @@ async function getJwks(issuer) {
   jwksCache = { keys: Array.isArray(data.keys) ? data.keys : [], expiresAt: Date.now() + 10 * 60 * 1000 };
   return jwksCache.keys;
 }
-function getAccessCookie(request) {
+function getAccessToken(request) {
+  const assertion = request.headers.get("Cf-Access-Jwt-Assertion");
+  if (assertion) return assertion;
   const cookie = request.headers.get("Cookie") || "";
   const match = cookie.match(/(?:^|;\\s*)CF_Authorization=([^;]+)/);
   return match ? decodeURIComponent(match[1]) : "";
 }
 async function verifyAccess(request, env) {
-  const token = getAccessCookie(request);
+  const token = getAccessToken(request);
   if (!token || !env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD) return false;
   const team = env.ACCESS_TEAM_DOMAIN.replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
   const issuer = `https://${team}`;
