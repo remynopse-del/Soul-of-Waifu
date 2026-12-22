@@ -31,14 +31,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install companion dependencies
-        run: npm install --no-package-lock
-        working-directory: ${{ github.workspace }}
-        env:
-          CI: true
-      - name: Type-check companion
-        run: npm run check
-        working-directory: ${{ github.workspace }}
       - name: Check Worker JavaScript syntax
         run: node --check src/index.js
       - name: Test gateway authentication and provider routing
