@@ -60,7 +60,7 @@ Do not add these values as ordinary repository variables or commit them in files
 
 ### 6. Deploy
 
-Merge the pull request into `main`. The included GitHub Actions workflow deploys the Worker and then writes its runtime secrets. You can also run the workflow manually from **Actions → Deploy free cloud AI gateway → Run workflow**.
+Merge the pull request into `main`, then add the GitHub Actions secrets. Deployment is intentionally manual so merging cannot trigger a failed or unintended deployment before you configure credentials. Open **Actions → Deploy free cloud AI gateway → Run workflow** to deploy the Worker and apply its runtime secrets.
 
 The workflow uses GitHub-hosted runners and free-tier Wrangler tooling; GitHub Actions minutes and Cloudflare account quotas still apply.
 
