@@ -13,7 +13,7 @@ No Ollama Cloud, paid automation service, or local GPU is required. Provider quo
 - The gateway key must be at least 32 characters. Rotate it by changing the GitHub Actions secret and rerunning deployment, then update the companion's API-key field.
 - Requests are restricted to the configured `APP_ORIGIN`. CORS is not authentication; the bearer gateway key is the actual access control.
 - The gateway only calls fixed Cloudflare and Groq API hosts. It is not an arbitrary URL proxy.
-- The companion stores the gateway key in its browser-side provider settings. Treat it like a password, don't share it, and clear it from browser settings on shared devices.
+- The companion stores the gateway key in browser-side provider settings and sends it from the browser. **This is suitable for a personal/private companion deployment, not a public multi-user website.** Anyone who can use the public app and inspect its browser storage/network requests may recover a shared gateway key and consume its quota. CORS does not prevent non-browser clients from calling the Worker. Do not publish this shared-key setup as an open public service. For a public multi-user deployment, add per-user authentication and server-side rate limiting (or Cloudflare Access in front of a same-origin backend) before enabling it. Treat the key like a password, don't share it, and clear it from browser settings on shared devices.
 
 ## Free prerequisites
 
