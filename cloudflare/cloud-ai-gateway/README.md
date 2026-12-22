@@ -50,7 +50,6 @@ In the repository, open **Settings → Secrets and variables → Actions → New
 Required:
 - `CLOUDFLARE_API_TOKEN`
 - `CLOUDFLARE_ACCOUNT_ID`
-- `CF_ACCOUNT_ID`
 - `CF_API_TOKEN`
 - `GATEWAY_API_KEY`
 
@@ -85,7 +84,7 @@ Save the provider settings. Select that provider for the character or global cha
 
 - **401 Invalid gateway key**: confirm the exact gateway key is in the companion's API-key field and the `GATEWAY_API_KEY` Actions secret; rerun the deployment workflow after rotating it.
 - **403 Origin not allowed**: check `APP_ORIGIN` exactly matches the browser origin, including scheme and subdomain but excluding the path.
-- **503 Cloudflare not configured**: verify `CF_ACCOUNT_ID` and `CF_API_TOKEN` Actions secrets, then rerun deployment.
+- **503 Cloudflare not configured**: verify `CLOUDFLARE_ACCOUNT_ID` and `CF_API_TOKEN` Actions secrets, then rerun deployment.
 - **503 Groq not configured**: add `GROQ_API_KEY` and rerun deployment.
 - **429 / quota errors**: switch to the other free provider or wait for quota reset.
 
