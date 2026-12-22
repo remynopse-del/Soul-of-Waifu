@@ -1,5 +1,5 @@
 const DEFAULT_FREE_MODEL = "@cf/zai-org/glm-4.7-flash";
-const OLLAMA_BASE = "https://ollama.com/v1";
+const GROQ_BASE = "https://api.groq.com/openai/v1";
 let jwksCache = { expiresAt: 0, keys: [] };
 
 function json(data, status = 200, headers = {}) {
@@ -72,8 +72,8 @@ function modelList() {
     object: "list",
     data: [
       { id: "free", object: "model", owned_by: "cloudflare-workers-ai" },
-      { id: "ollama:gemma4:31b", object: "model", owned_by: "ollama-cloud" },
-      { id: "ollama:gpt-oss:120b-cloud", object: "model", owned_by: "ollama-cloud" },
+      { id: "groq:openai/gpt-oss-120b", object: "model", owned_by: "groq" },
+      { id: "groq:openai/gpt-oss-20b", object: "model", owned_by: "groq" },
     ],
   });
 }
@@ -91,15 +91,10 @@ async function routeChat(request, env) {
   const requested = String(body.model || "free");
   let upstream;
   let headers = { "content-type": "application/json", "accept": body.stream ? "text/event-stream" : "application/json" };
-  if (requested.startsWith("ollama:")) {
-    if (!env.OLLAMA_API_KEY) return json({ error: { message: "Ollama Cloud is not enabled. Add OLLAMA_API_KEY as a Worker secret." } }, 503);
-    body.model = requested.slice("ollama:".length);
-    upstream = `${OLLAMA_BASE}/chat/completions`;
-    headers.authorization = `Bearer ${env.OLLAMA_API_KEY}`;
-  } else {
+  if (requested.startsWith("groq:")) {\n    if (!env.GROQ_API_KEY) return json({ error: { message: "Groq free-tier routing is not configured. Add GROQ_API_KEY as a Worker secret." } }, 503);\n    body.model = requested.slice("groq:".length);\n    upstream = `${GROQ_BASE}/chat/completions`;\n    headers.authorization = `Bearer ${env.GROQ_API_KEY}`;\n  } else {
     body.model = requested === "free" ? DEFAULT_FREE_MODEL : requested;
     if (!body.model.startsWith("@cf/")) {
-      return json({ error: { message: "Unknown model. Use 'free' or an 'ollama:<model>' model ID." } }, 400);
+      return json({ error: { message: "Unknown model. Use 'free' or a 'groq:<model>' model ID." } }, 400);
     }
     upstream = `https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/ai/v1/chat/completions`;
     headers.authorization = `Bearer ${env.CF_API_TOKEN}`;
