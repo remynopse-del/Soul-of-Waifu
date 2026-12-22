@@ -407,7 +407,7 @@ export function resolveActiveProvider(s: ProviderSettingsSnapshot): ResolvedProv
     if (!key && hostname.toLowerCase().replace(/\.$/, '') === 'api.openai.com') {
       throw new Error('NEEDS_KEY:Open AI');
     }
-    const model = pickModel(s.models, 'openai', 'gpt-6-luna');
+    const model = pickModel(s.models, 'openai', hostname === 'api.openai.com' ? 'gpt-4.1' : 'free');
     const extra: Record<string, unknown> = { ...base };
     if (/^(o\d|gpt-[56])/i.test(model)) {
       if (extra.max_tokens !== undefined) { extra.max_completion_tokens = extra.max_tokens; delete extra.max_tokens; }
