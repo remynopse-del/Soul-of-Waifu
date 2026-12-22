@@ -44,5 +44,7 @@ jobs:
         working-directory: ../..
       - name: Check Worker JavaScript syntax
         run: node --check src/index.js
+      - name: Test gateway authentication and provider routing
+        run: node --test test/*.test.js
       - name: Check Wrangler configuration and bundle
         run: npx --yes wrangler@4 deploy --dry-run --outdir /tmp/soul-of-waifu-worker-build --config wrangler.toml
