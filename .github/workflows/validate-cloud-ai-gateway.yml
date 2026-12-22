@@ -36,12 +36,12 @@ jobs:
           version: 9
       - name: Install companion dependencies
         run: pnpm install --frozen-lockfile
-        working-directory: .
+        working-directory: ../..
         env:
           CI: true
       - name: Type-check companion
         run: pnpm check
-        working-directory: .
+        working-directory: ../..
       - name: Check Worker JavaScript syntax
         run: node --check src/index.js
       - name: Check Wrangler configuration and bundle
