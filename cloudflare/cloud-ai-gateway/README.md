@@ -31,7 +31,7 @@ Open `wrangler.toml` and set `APP_ORIGIN` to the origin in the companion browser
 
 - **CLOUDFLARE_API_TOKEN**: deployment token with permission to edit Workers Scripts for the target account.
 - **CF_API_TOKEN**: Workers AI API token with permission to run Workers AI.
-- **CF_ACCOUNT_ID**: your Cloudflare account ID.
+- **CLOUDFLARE_ACCOUNT_ID**: your Cloudflare account ID (the workflow also stores this value as the Worker runtime's `CF_ACCOUNT_ID`).
 
 Keep deployment and inference tokens separate where possible.
 
