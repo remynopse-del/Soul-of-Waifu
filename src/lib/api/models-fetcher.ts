@@ -72,13 +72,9 @@ export const CURATED_PROVIDER_MODELS: Record<string, ModelOption[]> = {
 };
 const STORAGE_KEY_API_MODELS_CACHE = 'sow_api_models_cache';
 async function transportFetch(input: string, init?: RequestInit): Promise<Response> {
-  const usesWorkersDev = (() => {
-    try { return new URL(input).hostname.endsWith('.workers.dev'); } catch { return false; }
-  })();
-  const requestInit = usesWorkersDev ? { ...init, credentials: 'include' as RequestCredentials } : init;
-  const viaPlugin = await tryTauriFetch(input, requestInit);
+  const viaPlugin = await tryTauriFetch(input, init);
   if (viaPlugin) return viaPlugin;
-  return fetch(input, requestInit);
+  return fetch(input, init);
 }
 function describeFetchError(err: unknown, provider: string, url: string): Error {
   if (err instanceof Error && /^HTTP \d+/.test(err.message)) return err;
