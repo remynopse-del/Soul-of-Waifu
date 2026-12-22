@@ -123,11 +123,8 @@ export function sanitizeFetchHeaders(headers: HeadersInit | undefined): HeadersI
   return out;
 }
 async function providerFetch(input: string, init?: RequestInit): Promise<Response> {
-  const usesWorkersDev = (() => {
-    try { return new URL(input).hostname.endsWith('.workers.dev'); } catch { return false; }
-  })();
   const safeInit: RequestInit | undefined = init
-    ? { ...init, credentials: usesWorkersDev ? 'include' : init.credentials, headers: sanitizeFetchHeaders(init.headers) }
+    ? { ...init, headers: sanitizeFetchHeaders(init.headers) }
     : init;
   try {
     const viaPlugin = await tryTauriFetch(input, safeInit);
