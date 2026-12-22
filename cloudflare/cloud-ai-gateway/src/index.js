@@ -91,7 +91,12 @@ async function routeChat(request, env) {
   const requested = String(body.model || "free");
   let upstream;
   let headers = { "content-type": "application/json", "accept": body.stream ? "text/event-stream" : "application/json" };
-  if (requested.startsWith("groq:")) {\n    if (!env.GROQ_API_KEY) return json({ error: { message: "Groq free-tier routing is not configured. Add GROQ_API_KEY as a Worker secret." } }, 503);\n    body.model = requested.slice("groq:".length);\n    upstream = `${GROQ_BASE}/chat/completions`;\n    headers.authorization = `Bearer ${env.GROQ_API_KEY}`;\n  } else {
+  if (requested.startsWith("groq:")) {
+    if (!env.GROQ_API_KEY) return json({ error: { message: "Groq free-tier routing is not configured. Add GROQ_API_KEY as a Worker secret." } }, 503);
+    body.model = requested.slice("groq:".length);
+    upstream = `${GROQ_BASE}/chat/completions`;
+    headers.authorization = `Bearer ${env.GROQ_API_KEY}`;
+  } else {
     body.model = requested === "free" ? DEFAULT_FREE_MODEL : requested;
     if (!body.model.startsWith("@cf/")) {
       return json({ error: { message: "Unknown model. Use 'free' or a 'groq:<model>' model ID." } }, 400);
