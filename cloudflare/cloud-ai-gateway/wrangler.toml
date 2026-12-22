@@ -1,0 +1,11 @@
+name = "soul-of-waifu-cloud-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-22"
+
+[vars]
+APP_ORIGIN = "https://remynopse-del.github.io"
+ACCESS_TEAM_DOMAIN = "YOUR-TEAM.cloudflareaccess.com"
+# Set ACCESS_AUD as a Worker secret, not here.
+
+[observability]
+enabled = true
