@@ -3,10 +3,10 @@ main = "src/index.js"
 compatibility_date = "2026-12-22"
 
 [vars]
-CF_ACCOUNT_ID = "YOUR-CLOUDFLARE-ACCOUNT-ID"
+# Set this to the exact origin shown in the companion browser address bar.
+# For a GitHub Pages project hosted at remynopse-del.github.io, the origin is
+# still https://remynopse-del.github.io (the repository path is not included).
 APP_ORIGIN = "https://remynopse-del.github.io"
-ACCESS_TEAM_DOMAIN = "YOUR-TEAM.cloudflareaccess.com"
-# Set ACCESS_AUD as a Worker secret, not here.
 
 [observability]
 enabled = true
