@@ -1,60 +1,53 @@
-# Soul of Waifu — secure cloud AI gateway
+# Soul of Waifu — free cloud AI gateway
 
-This gateway exposes an OpenAI-compatible endpoint for the existing **Open AI** provider settings. It routes:
-- `free` → Cloudflare Workers AI (`@cf/zai-org/glm-4.7-flash`).
-- `ollama:gemma4:31b` or another `ollama:<model-id>` → Ollama Cloud.
+This gateway exposes an OpenAI-compatible endpoint for the companion's existing **Open AI** provider. It has two free-tier routes:
+- `free` → Cloudflare Workers AI, defaulting to `@cf/zai-org/glm-4.7-flash`.
+- `groq:openai/gpt-oss-120b` or `groq:openai/gpt-oss-20b` → Groq's free API tier.
 
-The browser never receives either upstream provider key. Cloudflare Access protects the Worker, and the Worker independently validates the Access JWT cookie (issuer, audience, expiry and RS256 signature). Requests are restricted to the configured app origin.
+No Ollama Cloud or paid inference route is included. Free quotas are limited and may change; when a provider's quota is exhausted, the request returns that provider's error. There is no automatic paid fallback.
 
-## Prerequisites
+## Security architecture
 
-1. A Cloudflare account with Workers AI enabled.
-2. A Cloudflare API token with **Workers AI: Read** and **Workers AI: Edit/Run** permissions as required by the account dashboard.
-3. An Ollama account and API key only if you want the Ollama Cloud option.
-4. A Cloudflare Zero Trust Access application protecting the entire Worker hostname (for example `soul-of-waifu-cloud-ai.<subdomain>.workers.dev/*`). Configure an allow policy for your own email address. Do not make this Access application public.
-5. The Access application AUD tag and your team domain.
+The browser never receives the upstream provider keys. Cloudflare Access protects the Worker, and the Worker validates the Access JWT (issuer, audience, expiry and RS256 signature). Requests are restricted to the exact configured app origin. The gateway only calls fixed provider hosts; it is not an open proxy.
 
-## Deploy
+## Accounts and free prerequisites
 
-From this directory:
+1. A Cloudflare account with Workers AI enabled (Workers Free includes a daily free Neurons allocation).
+2. A Cloudflare API token with the permissions needed to invoke Workers AI.
+3. A free GroqCloud account and API key if you want the Groq route.
+4. A Cloudflare Zero Trust Access application protecting the Worker hostname. Add an allow policy for your own email; do not make the Worker public.
+5. The Access application AUD tag and your Cloudflare team domain.
 
-```sh
-npm install --save-dev wrangler
-npx wrangler login
-npx wrangler deploy
-```
+## Deploy from GitHub Actions (no browser automation wallet required)
 
-Then set secrets (never commit these values):
+The included workflow deploys the Worker when changes to this directory are pushed to `main`. GitHub Actions is used for deployment; no paid browser automation service is needed.
 
-```sh
-npx wrangler secret put CF_ACCOUNT_ID
-npx wrangler secret put CF_API_TOKEN
-npx wrangler secret put ACCESS_AUD
-# Optional — only if you intend to use Ollama Cloud:
-npx wrangler secret put OLLAMA_API_KEY
-```
+Add these GitHub repository Actions secrets under **Settings → Secrets and variables → Actions**:
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
+- `CF_API_TOKEN` (Workers AI API token)
+- `ACCESS_AUD`
+- `GROQ_API_KEY` (optional; needed only for Groq)
 
-Edit `wrangler.toml` and replace `ACCESS_TEAM_DOMAIN` with your actual team domain. Set `APP_ORIGIN` to the exact origin that serves the companion (no trailing slash). Redeploy after changing vars.
+Set the non-secret values in `wrangler.toml`: replace `ACCESS_TEAM_DOMAIN` with your Cloudflare Zero Trust team domain and set `APP_ORIGIN` to the exact origin serving the companion. The current GitHub Pages origin is `https://remynopse-del.github.io`; verify this matches the published app.
+
+Then merge this feature branch into `main`. GitHub Actions will deploy the Worker automatically. The workflow uses the Cloudflare Wrangler action and GitHub-hosted runners.
+
+For a one-time manual deployment instead, install Wrangler and run `npx wrangler login`, then `npx wrangler deploy` from this directory. Set Worker secrets with `npx wrangler secret put CF_API_TOKEN`, `ACCESS_AUD`, and (optionally) `GROQ_API_KEY`.
 
 ## Companion settings
 
-In **Settings → API Providers**:
-1. Choose **Open AI** (the app already supports arbitrary OpenAI-compatible base URLs).
-2. API base URL: `https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/v1`
-3. Leave the provider API-key field empty. Cloudflare Access supplies the browser login session; upstream API keys stay in Worker secrets.
-4. Model: `free` for the free Workers AI route, or `ollama:gemma4:31b` for Ollama Cloud.
-5. Sign in through the Cloudflare Access page once in the same browser.
+In **Settings → API Providers → Open AI**:
+1. API base URL: `https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/v1`
+2. Leave the provider API-key field empty; Cloudflare Access authenticates the browser session.
+3. Model: `free` for Cloudflare Workers AI, or `groq:openai/gpt-oss-120b` for Groq.
+4. Sign in through the Cloudflare Access login page in the same browser.
 
-The web client includes cookies for `*.workers.dev` requests so the Access session is sent. If you use a custom Worker domain instead, adapt the credentialed-fetch hostname check in `src/lib/api/chat-client.ts` and `src/lib/api/models-fetcher.ts`.
+The companion's fetch layer includes credentials for `*.workers.dev` requests so the Access session is sent. If you use a custom Worker domain, update the hostname check in `src/lib/api/chat-client.ts` and `src/lib/api/models-fetcher.ts`.
 
-## Cost and limits
+## Free quotas and privacy
 
-Workers AI currently includes 10,000 Neurons per day at no charge on the Free plan; usage above that requires the Paid plan and is billed. Some models require paid billing. The selected GLM-4.7-Flash model is listed by Cloudflare among models available on the Free plan. The Ollama route is separate and consumes your Ollama account's allowance/credits. There is no automatic paid fallback: choose the Ollama model explicitly when you want it.
-
-## Security notes
-
-- Never place Cloudflare or Ollama upstream keys in browser settings, GitHub Pages, or source control.
-- Keep the Worker protected by Cloudflare Access. The code rejects requests without a valid Access JWT cookie.
-- Keep the Worker origin restricted to your exact app origin.
-- This gateway intentionally supports only fixed upstream hosts; it does not accept arbitrary proxy URLs.
-- The API is for your own authenticated use. Do not remove the Access policy or publish its credentials.
+- Cloudflare Workers AI Free currently includes 10,000 Neurons/day. The number of chats depends on model and prompt size. Some models require paid billing; GLM-4.7-Flash is listed among models available on the Free plan.
+- Groq has model-specific free rate and daily token limits. Check the limits displayed for your own Groq organization.
+- Never send sensitive/private companion conversations to a provider unless you have reviewed its data-use terms and are comfortable with them.
+- Keep all API keys in Worker secrets or GitHub Actions secrets. Never paste them into the app, a public issue, or source code.
